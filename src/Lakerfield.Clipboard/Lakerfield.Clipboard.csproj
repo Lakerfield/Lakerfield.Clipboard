@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Lakerfield.Clipboard</RootNamespace>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+
+    <Authors>Michael Lakerveld</Authors>
+    <Company>Lakerfield B.V.</Company>
+    <Product>Lakerfield clipboard</Product>
+    <Copyright>Lakerfield B.V.</Copyright>
+    <Description>A compact, always-on-top clipboard history for Windows with pinning, search and one-click paste.</Description>
+
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>lakerfield-clipboard</ToolCommandName>
+    <PackageId>Lakerfield.Clipboard</PackageId>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <RepositoryUrl>https://github.com/Lakerfield/Lakerfield.Clipboard</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The app is Windows-only, so reference the Win32 backend directly instead of Avalonia.Desktop. -->
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Win32" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Skia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.HarfBuzz" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\icon.png" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <!--
+    Skia and HarfBuzz ship native binaries for every platform plus large debug symbols, which would
+    make the tool package about 180 MB. Only the Windows x64/ARM64 binaries are needed here.
+  -->
+  <Target Name="TrimNativeAssets" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <_NativeAsset Include="@(ResolvedFileToPublish)"
+                    Condition="$([System.String]::Copy('%(RelativePath)').Replace('\', '/').StartsWith('runtimes/'))" />
+      <_UnusedNativeAsset Include="@(_NativeAsset)"
+                          Condition="'%(Extension)' == '.pdb'
+                            or (!$([System.String]::Copy('%(RelativePath)').Replace('\', '/').StartsWith('runtimes/win-x64/'))
+                            and !$([System.String]::Copy('%(RelativePath)').Replace('\', '/').StartsWith('runtimes/win-arm64/')))" />
+      <ResolvedFileToPublish Remove="@(_UnusedNativeAsset)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

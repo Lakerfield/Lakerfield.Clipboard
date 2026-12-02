@@ -1,0 +1,163 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:m="using:Lakerfield.Clipboard.Models"
+        x:Class="Lakerfield.Clipboard.MainWindow"
+        Title="Lakerfield Clipboard"
+        Icon="/app.ico"
+        Width="280" Height="420" MinWidth="180" MinHeight="120"
+        Topmost="True" ShowInTaskbar="False" ShowActivated="False"
+        WindowStartupLocation="Manual"
+        WindowDecorations="BorderOnly"
+        ExtendClientAreaToDecorationsHint="True"
+        Background="#1E1F22" Foreground="#E6E6E6"
+        FontSize="12">
+
+  <Window.Resources>
+    <SolidColorBrush x:Key="TextBrush" Color="#E6E6E6" />
+    <SolidColorBrush x:Key="DimBrush" Color="#8E9197" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#3B9BE8" />
+    <SolidColorBrush x:Key="HoverBrush" Color="#2B2D31" />
+    <SolidColorBrush x:Key="SelectedBrush" Color="#35373C" />
+    <SolidColorBrush x:Key="LineBrush" Color="#3A3C41" />
+    <SolidColorBrush x:Key="InputBrush" Color="#16171A" />
+    <SolidColorBrush x:Key="ButtonHoverBrush" Color="#22FFFFFF" />
+  </Window.Resources>
+
+  <Window.Styles>
+    <!-- Small glyph buttons (Segoe Fluent Icons) -->
+    <Style Selector=":is(Button).icon">
+      <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{StaticResource DimBrush}" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Cursor" Value="Arrow" />
+    </Style>
+    <Style Selector=":is(Button).icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource ButtonHoverBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+    <Style Selector=":is(Button).icon:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource ButtonHoverBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.icon:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.icon:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource ButtonHoverBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+    </Style>
+
+    <!-- Rows -->
+    <Style Selector="ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Margin" Value="4,1" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource HoverBrush}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource SelectedBrush}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource SelectedBrush}" />
+    </Style>
+
+    <!-- Row actions only show on hover; the pin stays visible on pinned rows -->
+    <Style Selector="ListBoxItem Button.row">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="ListBoxItem:pointerover Button.row">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="Button.pin">
+      <Setter Property="Content" Value="&#xE718;" />
+      <Setter Property="ToolTip.Tip" Value="Pin" />
+    </Style>
+    <Style Selector="ListBoxItem Button.pin.pinned">
+      <Setter Property="IsVisible" Value="True" />
+      <Setter Property="Content" Value="&#xE840;" />
+      <Setter Property="ToolTip.Tip" Value="Unpin" />
+      <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+    </Style>
+    <Style Selector="ListBoxItem Button.pin.pinned:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+    </Style>
+
+    <Style Selector="TextBox.search">
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="7,4" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Background" Value="{StaticResource InputBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    </Style>
+
+    <Style Selector="ToolTip">
+      <Setter Property="MaxWidth" Value="420" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+  </Window.Styles>
+
+  <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
+    <Grid RowDefinitions="28,Auto,*">
+
+      <!-- Header: drag handle and window actions -->
+      <Grid ColumnDefinitions="*,Auto" Background="Transparent" PointerPressed="Header_PointerPressed">
+        <TextBlock Text="Clipboard" Margin="10,0,0,0" VerticalAlignment="Center"
+                   Foreground="{StaticResource DimBrush}" FontWeight="SemiBold" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,0,2,0">
+          <ToggleButton x:Name="DirectPasteToggle" Classes="icon" Content="&#xE77F;"
+                        ToolTip.Tip="Paste directly into the active window on click (Ctrl+click does the opposite)"
+                        IsCheckedChanged="DirectPasteToggle_IsCheckedChanged" />
+          <Button Classes="icon" Content="&#xE74D;" ToolTip.Tip="Clear history (pins are kept)"
+                  Click="Clear_Click" />
+          <Button Classes="icon" Content="&#xE8BB;" FontSize="9" ToolTip.Tip="Hide to tray"
+                  Click="Hide_Click" />
+        </StackPanel>
+      </Grid>
+
+      <TextBox x:Name="SearchBox" Grid.Row="1" Classes="search" Margin="5,0,5,4"
+               PlaceholderText="Search…" TextChanged="SearchBox_TextChanged" />
+
+      <!-- Items: pins first, then history (newest on top) -->
+      <ListBox x:Name="ItemsList" Grid.Row="2" Background="Transparent" Padding="0,0,0,3"
+               ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="m:ClipItem">
+            <Grid ColumnDefinitions="3,*,Auto,Auto" Height="26" Background="Transparent"
+                  ToolTip.Tip="{Binding ToolTip}" ToolTip.ShowDelay="700"
+                  PointerReleased="Item_PointerReleased">
+              <Border Width="3" CornerRadius="1.5" Margin="0,5"
+                      Background="{StaticResource AccentBrush}" IsVisible="{Binding IsPinned}" />
+              <TextBlock Grid.Column="1" Text="{Binding Preview}" Margin="6,0,4,0"
+                         VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <Button Grid.Column="2" Classes="icon row pin" Classes.pinned="{Binding IsPinned}"
+                      Click="Pin_Click" />
+              <Button Grid.Column="3" Classes="icon row" Content="&#xE711;" Margin="0,0,1,0"
+                      ToolTip.Tip="Remove" Click="Delete_Click" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+
+      <TextBlock x:Name="EmptyHint" Grid.Row="2" Text="Copy something to get started"
+                 HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"
+                 Foreground="{StaticResource DimBrush}" IsHitTestVisible="False" />
+    </Grid>
+  </Border>
+</Window>
