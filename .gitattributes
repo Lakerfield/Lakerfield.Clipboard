@@ -1,0 +1,10 @@
+# Normalize text files to LF in the repository; the working tree follows .editorconfig (CRLF).
+* text=auto eol=crlf
+
+# Workflows and shell scripts always use LF.
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sh text eol=lf
+
+*.png binary
+*.ico binary

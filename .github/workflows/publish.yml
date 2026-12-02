@@ -9,7 +9,8 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: write  # create the tag and release
+  id-token: write  # request the OIDC token for NuGet trusted publishing
 
 env:
   VERSION: ${{ inputs.version }}
@@ -45,8 +46,15 @@ jobs:
       - name: Pack
         run: dotnet pack src/Lakerfield.Clipboard/Lakerfield.Clipboard.csproj -c Release --no-build -o ./artifacts "/p:Version=$VERSION"
 
+      - name: NuGet login (trusted publishing)
+        # exchanges the GitHub OIDC token for a short-lived API key
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+
       - name: Push to NuGet
-        run: dotnet nuget push ./artifacts/*.nupkg --api-key "${{ secrets.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json
+        run: dotnet nuget push ./artifacts/*.nupkg --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json
 
       - name: Create GitHub release
         # creates the tag v{version} on the built commit; runs last so a tag only

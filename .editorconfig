@@ -24,3 +24,8 @@ trim_trailing_whitespace = true
 
 [.dockerignore]
 end_of_line = lf
+
+[*.{yml,yaml,sh}]
+end_of_line = lf
+indent_style = space
+indent_size = 2
