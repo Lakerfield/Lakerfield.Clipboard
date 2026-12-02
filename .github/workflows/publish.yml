@@ -42,10 +42,10 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Build
-        run: dotnet build src/Lakerfield.Clipboard/Lakerfield.Clipboard.csproj -c Release "/p:Version=$VERSION"
+        run: dotnet build src/Lakerfield.Clipboard/Lakerfield.Clipboard.csproj -c Release "-p:Version=$VERSION"
 
       - name: Pack
-        run: dotnet pack src/Lakerfield.Clipboard/Lakerfield.Clipboard.csproj -c Release --no-build -o ./artifacts "/p:Version=$VERSION"
+        run: dotnet pack src/Lakerfield.Clipboard/Lakerfield.Clipboard.csproj -c Release --no-build -o ./artifacts "-p:Version=$VERSION"
 
       - name: NuGet login (trusted publishing)
         # exchanges the GitHub OIDC token for a short-lived API key
